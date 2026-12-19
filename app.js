@@ -34,10 +34,20 @@
 
   // ---------- mapa ----------
   const map = L.map('map', { zoomControl: false, attributionControl: true }).setView([-25.2867, -57.647], 14);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19, subdomains: 'abcd',
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
-  }).addTo(map);
+  // mapa: OpenStreetMap; si sus imágenes fallan, se usa CARTO
+  const TILES = [
+    ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }],
+    ['https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>' }]
+  ];
+  let tileIdx = 0, tileErr = 0, tileOk = 0, tiles = null;
+  function useTiles(i) {
+    if (tiles) map.removeLayer(tiles);
+    tileIdx = i; tileErr = 0; tileOk = 0;
+    tiles = L.tileLayer(TILES[i][0], TILES[i][1]).addTo(map);
+    tiles.on('tileload', () => tileOk++);
+    tiles.on('tileerror', () => { if (++tileErr >= 4 && tileOk === 0 && tileIdx + 1 < TILES.length) useTiles(tileIdx + 1); });
+  }
+  useTiles(0);
   const layer = L.layerGroup().addTo(map);
   const icon = (cls, txt, s) => L.divIcon({ className: '', html: `<div class="mk ${cls}" style="width:${s}px;height:${s}px">${txt}</div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] });
   let meMarker = null, myPos = null;
