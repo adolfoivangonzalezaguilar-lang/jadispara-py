@@ -97,3 +97,4 @@ input:focus,button:focus-visible{outline:3px solid #8FC3FF;outline-offset:2px}
 .day i{width:36px;height:36px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:800;box-sizing:border-box}
 .day.on i{background:var(--accent)}.day.today{color:var(--ink);font-weight:800}.day.today i{border:3px solid #FFC9B8}.day.future i{background:none;border:2px dashed #C7C7CC}
 .home .btn.ghost{background:var(--card)}
+.test{padding:18px;display:flex;flex-direction:column;gap:10px}.test > b{font-size:21px}.test .btn.ghost{background:var(--bg)}.test .note{text-align:left}

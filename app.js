@@ -135,8 +135,8 @@
   document.addEventListener('visibilitychange', () => { if (run && document.visibilityState === 'visible') keepAwake(); });
 
   function startRun(sim) {
-    const cps = checkpoints(current.coords);
-    run = { route: current, cps, hit: new Array(cps.length).fill(false), started: false, paused: false, track: [], fast: 0, last: null, sim, at: Date.now() };
+    const cps = current.free ? [] : checkpoints(current.coords);
+    run = { route: current, free: current.free || 0, far: 0, cps, hit: new Array(cps.length).fill(false), started: false, paused: false, track: [], fast: 0, last: null, sim, at: Date.now() };
     go('run'); layer.clearLayers(); drawRoute(current, { faded: true });
     run.trail = L.polyline([], { color: '#007AFF', weight: 5 }).addTo(layer);
     $('r-name').textContent = current.name; $('r-pts').textContent = '+' + current.pts + ' pts';
@@ -159,6 +159,14 @@
       if (dt > 0 && d / dt > MAX_SPEED) run.fast += d; else run.fast = Math.max(0, run.fast - d * 0.5);
     }
     run.last = { p, t };
+    if (run.free) {
+      if (!run.started) { run.started = true; run.origin = p; toast('¡Saliste! Camina en cualquier dirección'); }
+      run.track.push(p); run.trail.setLatLngs(run.track);
+      run.far = Math.max(run.far, dist(run.origin, p));
+      updateRun();
+      if (run.far >= run.free) finish(true);
+      return;
+    }
     if (!run.started) {
       if (dist(p, run.route.coords[0]) <= TOL) { run.started = true; toast('¡Saliste! Sigue la línea'); }
       else { updateRun(dist(p, run.route.coords[0])); return; }
@@ -169,12 +177,17 @@
     const B = run.route.coords[run.route.coords.length - 1];
     if (dist(p, B) <= TOL && progress() >= NEED) finish(true);
   }
-  const progress = () => run.hit.filter(Boolean).length / run.hit.length;
+  const progress = () => run.free ? Math.min(1, run.far / run.free) : run.hit.filter(Boolean).length / run.hit.length;
 
   function updateRun(toA) {
     if (!run) return;
     const pr = run.started ? progress() : 0;
     $('r-bar').style.width = Math.round(pr * 100) + '%';
+    if (run.free && run.fast <= 200) {
+      $('r-msg').textContent = run.started ? (pr < 0.5 ? 'Sigue caminando' : 'Ya casi') : 'Buscando tu ubicación…';
+      $('r-sub').textContent = run.started ? 'Te faltan ' + Math.max(0, Math.round(run.free - run.far)) + ' m (en línea recta desde donde empezaste)' : 'Sal al aire libre para tener buena señal';
+      return;
+    }
     if (!run.started) { $('r-msg').textContent = 'Ve al punto A para empezar'; $('r-sub').textContent = toA ? 'Estás a ' + fmtLen(toA) + ' de la salida' : 'Buscando tu ubicación…'; }
     else if (run.fast > 200) { $('r-msg').textContent = 'Vas demasiado rápido'; $('r-sub').textContent = 'Los puntos son solo para quien corre a pie'; }
     else { $('r-msg').textContent = pr < 0.5 ? 'Sigue la línea' : pr < NEED ? 'Vas más de la mitad' : 'Ya casi: llega al punto B'; $('r-sub').textContent = Math.round(pr * 100) + '% de la ruta recorrida'; }
@@ -192,7 +205,7 @@
     const won = ok && !cheat;
     if (won) { data.pts += r.pts; data.done.unshift({ name: r.name, pts: r.pts, at: Date.now(), sim: run.sim }); save(); }
     $('done-icon').textContent = won ? '✓' : '!'; $('done-icon').classList.toggle('bad', !won);
-    $('done-title').textContent = won ? '¡Llegaste al punto B!' : cheat ? 'No contó: ibas demasiado rápido' : 'Corrida sin terminar';
+    $('done-title').textContent = won ? (run.free ? '¡Prueba completada! El GPS funciona' : '¡Llegaste al punto B!') : cheat ? 'No contó: ibas demasiado rápido' : 'Corrida sin terminar';
     $('done-pts').textContent = won ? '+' + r.pts : '0';
     $('done-sub').textContent = won ? r.name + (run.sim ? ' (simulado)' : '') : 'Recorriste el ' + Math.round(pr * 100) + '% de la ruta. Para ganar hay que recorrer al menos el ' + NEED * 100 + '% y llegar a B.';
     run = null; go('done');
@@ -238,8 +251,8 @@
     const r = data.routes[data.routes.length - 1];
     $('h-reto').innerHTML = r
       ? `<div class="reto"><div class="split"><div><small>RETO DESTACADO</small><h2>${esc(r.name)}</h2><div>De A a B</div></div><div class="rp"><b>+${r.pts}</b><span>puntos</span></div></div><button class="go" id="h-go">▶ Iniciar</button></div>`
-      : `<div class="reto"><div><small>EMPIEZA AQUÍ</small><h2>Crea tu primer reto</h2><div>Marca en el mapa una salida (A) y una llegada (B).</div></div><button class="go" id="h-go">+ Crear reto</button></div>`;
-    $('h-go').onclick = () => r ? openDetail(r.id) : $('btn-new').onclick();
+      : '';
+    if (r) $('h-go').onclick = () => openDetail(r.id);
     // esta semana (lunes a domingo) y días seguidos
     const monday = new Date(now); monday.setHours(0, 0, 0, 0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
     const names = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -253,7 +266,16 @@
     $('h-streak').textContent = streak ? streak + (streak === 1 ? ' día seguido' : ' días seguidos') : '¡Empieza hoy!';
   }
   $('h-pts-card').onclick = () => go('prizes');
-  $('btn-new-home').onclick = () => $('btn-new').onclick();
+  $('btn-draw').onclick = () => $('btn-new').onclick();
+  $('btn-free').onclick = () => {
+    toast('Buscando tu ubicación…');
+    locate((p) => { showMe(p); map.setView(p, 17); current = { id: 'free', name: 'Prueba rápida', pts: 50, coords: [p], free: 150 }; startRun(false); },
+      (m) => toast(m));
+  };
+  $('btn-demo').onclick = () => {
+    const demo = (p) => { current = { id: 'demo', name: 'Corrida de demostración', pts: 100, coords: [p, [p[0] + 0.0018, p[1]], [p[0] + 0.0018, p[1] + 0.002]] }; startRun(true); };
+    myPos ? demo(myPos) : locate((p) => { showMe(p); demo(p); }, () => demo([-25.2867, -57.647]));
+  };
 
   // ---------- inicio ----------
   if (data.allowed) { go('home'); locate((p) => { showMe(p); if (!data.routes.length) map.setView(p, 16); }); }
