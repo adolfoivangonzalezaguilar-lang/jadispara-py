@@ -99,3 +99,4 @@ input:focus,button:focus-visible{outline:3px solid #8FC3FF;outline-offset:2px}
 .home .btn.ghost{background:var(--card)}
 .test{padding:18px;display:flex;flex-direction:column;gap:10px}.test > b{font-size:21px}.test .btn.ghost{background:var(--bg)}.test .note{text-align:left}
 #v-map .topbar .pill{padding:10px 12px;font-size:14px}
+.map-info{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 66px);background:rgba(255,255,255,.92);border-radius:8px;padding:4px 8px;font-size:12px;color:#1C1C1E;pointer-events:none}

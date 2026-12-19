@@ -40,18 +40,22 @@
     ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }],
     ['https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>' }]
   ];
+  function info() {
+    const el = document.getElementById('map-info'); if (!el) return;
+    el.textContent = 'v5 · Mapa ' + (tileIdx + 1) + ' · cargó ' + tileOk + ' · falló ' + tileErr + ' · ' + (navigator.onLine ? 'con internet' : 'SIN internet');
+  }
   let tileIdx = 0, tileErr = 0, tileOk = 0, tiles = null;
   function useTiles(i) {
     if (tiles) map.removeLayer(tiles);
     tileIdx = i; tileErr = 0; tileOk = 0;
     tiles = L.tileLayer(TILES[i][0], TILES[i][1]).addTo(map);
-    tiles.on('tileload', () => tileOk++);
-    tiles.on('tileerror', () => { if (++tileErr >= 4 && tileOk === 0 && tileIdx + 1 < TILES.length) useTiles(tileIdx + 1); });
+    tiles.on('tileload', () => { tileOk++; info(); });
+    tiles.on('tileerror', () => { info(); if (++tileErr >= 4 && tileOk === 0 && tileIdx + 1 < TILES.length) useTiles(tileIdx + 1); });
   }
   useTiles(0);
   document.getElementById('btn-tiles').onclick = () => {
     useTiles((tileIdx + 1) % TILES.length);
-    toast('Mapa ' + (tileIdx + 1) + ' de ' + TILES.length);
+    toast('Mapa ' + (tileIdx + 1) + ' de ' + TILES.length); info();
   };
   const layer = L.layerGroup().addTo(map);
   const icon = (cls, txt, s) => L.divIcon({ className: '', html: `<div class="mk ${cls}" style="width:${s}px;height:${s}px">${txt}</div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] });
