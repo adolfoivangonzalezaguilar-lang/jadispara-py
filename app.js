@@ -62,6 +62,7 @@
     document.querySelectorAll('.view').forEach((s) => s.classList.toggle('on', s.id === 'v-' + v));
     if (v === 'map') renderMap();
     if (v === 'prizes') renderPrizes();
+    if (v === 'home') { renderHome(); $('v-home').scrollTop = 0; }
     setTimeout(() => map.invalidateSize(), 50);
   }
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
@@ -78,7 +79,7 @@
   }
   $('btn-allow').onclick = () => {
     $('welcome-err').hidden = true;
-    locate((p) => { data.allowed = true; save(); showMe(p); map.setView(p, 16); go('map'); },
+    locate((p) => { data.allowed = true; save(); showMe(p); map.setView(p, 16); go('home'); },
       (m) => { $('welcome-err').textContent = m; $('welcome-err').hidden = false; });
   };
 
@@ -217,8 +218,45 @@
     data = { pts: 0, routes: [], done: [], allowed: data.allowed }; save(); $('btn-reset').dataset.sure = ''; $('btn-reset').textContent = 'Borrar mis datos'; renderPrizes();
   };
 
+  // ---------- pantalla de inicio ----------
+  const GOALS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000];
+  const dayKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const fmtPts = (n) => n.toLocaleString('es-PY');
+  function renderHome() {
+    const now = new Date();
+    const date = now.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('h-date').textContent = date.charAt(0).toUpperCase() + date.slice(1);
+    const today = dayKey(now), byDay = {};
+    data.done.forEach((d) => { const k = dayKey(d.at); byDay[k] = (byDay[k] || 0) + d.pts; });
+    $('h-total').textContent = fmtPts(data.pts);
+    $('h-today').textContent = '+' + fmtPts(byDay[today] || 0) + ' hoy';
+    const next = GOALS.find((g) => g > data.pts) || data.pts;
+    const prev = [...GOALS].reverse().find((g) => g <= data.pts) || 0;
+    $('h-bar').style.width = Math.round(next > prev ? (data.pts - prev) / (next - prev) * 100 : 100) + '%';
+    $('h-goal').innerHTML = data.pts >= GOALS[GOALS.length - 1] ? '¡Llegaste a la meta más alta!' : 'Te faltan <b>' + fmtPts(next - data.pts) + ' pts</b> para tu meta de <b>' + fmtPts(next) + '</b>';
+    // reto destacado: el último creado
+    const r = data.routes[data.routes.length - 1];
+    $('h-reto').innerHTML = r
+      ? `<div class="reto"><div class="split"><div><small>RETO DESTACADO</small><h2>${esc(r.name)}</h2><div>De A a B</div></div><div class="rp"><b>+${r.pts}</b><span>puntos</span></div></div><button class="go" id="h-go">▶ Iniciar</button></div>`
+      : `<div class="reto"><div><small>EMPIEZA AQUÍ</small><h2>Crea tu primer reto</h2><div>Marca en el mapa una salida (A) y una llegada (B).</div></div><button class="go" id="h-go">+ Crear reto</button></div>`;
+    $('h-go').onclick = () => r ? openDetail(r.id) : $('btn-new').onclick();
+    // esta semana (lunes a domingo) y días seguidos
+    const monday = new Date(now); monday.setHours(0, 0, 0, 0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const names = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    $('h-days').innerHTML = names.map((n, i) => {
+      const d = new Date(monday); d.setDate(monday.getDate() + i); const k = dayKey(d);
+      const cls = [byDay[k] ? 'on' : '', k === today ? 'today' : '', d > now && k !== today ? 'future' : ''].join(' ');
+      return `<div class="day ${cls}"><i>${byDay[k] ? '✓' : ''}</i>${k === today ? 'Hoy' : n}</div>`;
+    }).join('');
+    let streak = 0; const d = new Date(now); if (!byDay[today]) d.setDate(d.getDate() - 1);
+    while (byDay[dayKey(d)]) { streak++; d.setDate(d.getDate() - 1); }
+    $('h-streak').textContent = streak ? streak + (streak === 1 ? ' día seguido' : ' días seguidos') : '¡Empieza hoy!';
+  }
+  $('h-pts-card').onclick = () => go('prizes');
+  $('btn-new-home').onclick = () => $('btn-new').onclick();
+
   // ---------- inicio ----------
-  if (data.allowed) { go('map'); locate((p) => { showMe(p); if (!data.routes.length) map.setView(p, 16); }); }
+  if (data.allowed) { go('home'); locate((p) => { showMe(p); if (!data.routes.length) map.setView(p, 16); }); }
   else go('welcome');
   window.__zona = { onFix, get run() { return run; }, get data() { return data; } }; // para pruebas
 }

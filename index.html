@@ -37,10 +37,35 @@
   </div>
 </section>
 
+<!-- 1b. Inicio -->
+<section id="v-home" class="view full">
+  <div class="page home">
+    <div class="h-top">
+      <div><div class="sub" id="h-date"></div><h1>¡Jadi!</h1></div>
+      <img src="icon.svg" alt="Jadispara Py" class="mini-logo">
+    </div>
+    <button class="card pts-card" id="h-pts-card">
+      <span class="split">
+        <span><span class="sub">Tus puntos</span><b class="h-total" id="h-total">0</b></span>
+        <span class="chip-gold" id="h-today">+0 hoy</span>
+      </span>
+      <span class="bar gold"><span id="h-bar"></span></span>
+      <span class="goal" id="h-goal"></span>
+    </button>
+    <div id="h-reto"></div>
+    <div class="card week">
+      <div class="split"><b>Esta semana</b><span class="streak" id="h-streak"></span></div>
+      <div class="days" id="h-days"></div>
+    </div>
+    <button class="btn ghost" data-go="map">Ver todos los retos en el mapa</button>
+    <button class="link" id="btn-new-home">+ Crear reto de prueba</button>
+  </div>
+</section>
+
 <!-- 2. Mapa con retos -->
 <section id="v-map" class="view">
   <div class="topbar">
-    <span class="pill title">Retos</span>
+    <button class="pill" data-go="home">‹ Inicio</button>
     <button class="pill" id="btn-prizes">Tienes <b id="pts-top">0</b> pts</button>
   </div>
   <div class="sheet">
@@ -111,14 +136,14 @@
     <p class="sub" id="done-title"></p>
     <h1 class="pts" id="done-pts"></h1>
     <p class="lead" id="done-sub"></p>
-    <button class="btn" data-go="map">Volver a los retos</button>
+    <button class="btn" data-go="home">Volver al inicio</button>
   </div>
 </section>
 
 <!-- 7. Mis puntos -->
 <section id="v-prizes" class="view full">
   <div class="page">
-    <button class="back" data-go="map">‹ Retos</button>
+    <button class="back" data-go="home">‹ Inicio</button>
     <h1>Mis puntos</h1>
     <div class="card dark"><span>Tienes</span><b id="p-total">0</b><span>puntos</span></div>
     <h3>Rutas completadas</h3>
