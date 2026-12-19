@@ -36,6 +36,7 @@
   const map = L.map('map', { zoomControl: false, attributionControl: true }).setView([-25.2867, -57.647], 14);
   // mapa: OpenStreetMap; si sus imágenes fallan, se usa CARTO
   const TILES = [
+    ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri, HERE, Garmin, © OpenStreetMap' }],
     ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }],
     ['https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>' }]
   ];
@@ -48,6 +49,10 @@
     tiles.on('tileerror', () => { if (++tileErr >= 4 && tileOk === 0 && tileIdx + 1 < TILES.length) useTiles(tileIdx + 1); });
   }
   useTiles(0);
+  document.getElementById('btn-tiles').onclick = () => {
+    useTiles((tileIdx + 1) % TILES.length);
+    toast('Mapa ' + (tileIdx + 1) + ' de ' + TILES.length);
+  };
   const layer = L.layerGroup().addTo(map);
   const icon = (cls, txt, s) => L.divIcon({ className: '', html: `<div class="mk ${cls}" style="width:${s}px;height:${s}px">${txt}</div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] });
   let meMarker = null, myPos = null;

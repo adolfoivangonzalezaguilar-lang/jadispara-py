@@ -7,8 +7,8 @@ button,input{font:inherit;color:inherit}
 .view{position:fixed;inset:0;z-index:10;display:none;pointer-events:none}
 .view.on{display:block}
 .view.full{background:var(--bg);pointer-events:auto;overflow-y:auto}
-.topbar{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 14px);display:flex;justify-content:space-between;gap:8px;pointer-events:auto}
-.pill{border:0;background:rgba(255,255,255,.95);border-radius:999px;padding:10px 16px;font-weight:600;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.1);display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.topbar{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 14px);display:flex;justify-content:space-between;gap:8px;pointer-events:auto}
+.pill{white-space:nowrap;border:0;background:rgba(255,255,255,.95);border-radius:999px;padding:10px 16px;font-weight:600;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.1);display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .pill.title{font-size:20px;font-weight:800}
 .pill b{color:var(--gold-ink)}
 .rec{width:9px;height:9px;border-radius:50%;background:#FF3B30;display:inline-block}
@@ -98,3 +98,4 @@ input:focus,button:focus-visible{outline:3px solid #8FC3FF;outline-offset:2px}
 .day.on i{background:var(--accent)}.day.today{color:var(--ink);font-weight:800}.day.today i{border:3px solid #FFC9B8}.day.future i{background:none;border:2px dashed #C7C7CC}
 .home .btn.ghost{background:var(--card)}
 .test{padding:18px;display:flex;flex-direction:column;gap:10px}.test > b{font-size:21px}.test .btn.ghost{background:var(--bg)}.test .note{text-align:left}
+#v-map .topbar .pill{padding:10px 12px;font-size:14px}
