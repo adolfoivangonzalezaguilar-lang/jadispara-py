@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jadispara Py</title>
+<meta name="theme-color" content="#F2F2F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jadispara">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div id="map" aria-label="Mapa"></div>
+
+<!-- 1. Bienvenida + permiso -->
+<section id="v-welcome" class="view full">
+  <div class="welcome">
+    <img src="icon.svg" alt="" class="logo">
+    <h1>Jadispara Py</h1>
+    <p class="tag">¡Vamos pues a correr!</p>
+    <p class="lead">Corre por tu ciudad y gana puntos siguiendo rutas.</p>
+    <div class="card list">
+      <div class="row"><span class="num">1</span>Elige un reto en el mapa</div>
+      <div class="row"><span class="num">2</span>Toca Iniciar y sigue la línea</div>
+      <div class="row"><span class="num">3</span>Llega al punto B y suma puntos</div>
+    </div>
+    <p class="note">Solo usamos tu ubicación mientras corres.</p>
+    <button id="btn-allow" class="btn">Permitir ubicación</button>
+    <p id="welcome-err" class="err" hidden></p>
+  </div>
+</section>
+
+<!-- 2. Mapa con retos -->
+<section id="v-map" class="view">
+  <div class="topbar">
+    <span class="pill title">Retos</span>
+    <button class="pill" id="btn-prizes">Tienes <b id="pts-top">0</b> pts</button>
+  </div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div id="route-list"></div>
+    <button id="btn-new" class="btn ghost">+ Crear reto de prueba</button>
+  </div>
+</section>
+
+<!-- 3. Detalle del reto -->
+<section id="v-detail" class="view">
+  <div class="topbar"><button class="pill" data-go="map">‹ Retos</button></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="split">
+      <div>
+        <h2 id="d-name"></h2>
+        <div class="sub" id="d-sub"></div>
+      </div>
+      <div class="big-pts"><b id="d-pts"></b><span>puntos</span></div>
+    </div>
+    <button id="btn-start" class="btn">▶ Iniciar</button>
+    <div class="links">
+      <button id="btn-sim" class="link">Simular corrida (prueba sin salir)</button>
+      <button id="btn-del" class="link danger">Borrar reto</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Crear reto -->
+<section id="v-edit" class="view">
+  <div class="topbar"><button class="pill" data-go="map">Cancelar</button></div>
+  <div class="sheet compact">
+    <h2>Crear reto</h2>
+    <p class="sub" id="e-help">Toca el mapa para marcar la salida (A). Sigue tocando para dibujar la ruta; el último toque es la llegada (B).</p>
+    <div class="fields">
+      <div><label for="e-name">Nombre</label>
+      <input id="e-name" placeholder="Maratón mañanero" maxlength="40"></div>
+      <div><label for="e-pts">Puntos</label>
+      <input id="e-pts" type="number" inputmode="numeric" value="200" min="10" max="5000"></div>
+    </div>
+    <div class="two">
+      <button id="btn-undo" class="btn ghost">Deshacer punto</button>
+      <button id="btn-save" class="btn">Guardar</button>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Corriendo -->
+<section id="v-run" class="view">
+  <div class="topbar"><span class="pill"><i class="rec"></i><span id="r-name">Corriendo</span></span></div>
+  <div class="sheet">
+    <h2 id="r-msg">Ve al punto A para empezar</h2>
+    <div class="sub" id="r-sub">Busca la señal de GPS…</div>
+    <div class="bar"><div id="r-bar"></div></div>
+    <div class="split small"><span id="r-gps">GPS: —</span><span>Al llegar: <b id="r-pts"></b></span></div>
+    <div class="two">
+      <button id="btn-pause" class="btn ghost">Pausa</button>
+      <button id="btn-stop" class="btn">Terminar</button>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Resultado -->
+<section id="v-done" class="view full">
+  <div class="welcome">
+    <div id="done-icon" class="check">✓</div>
+    <p class="sub" id="done-title"></p>
+    <h1 class="pts" id="done-pts"></h1>
+    <p class="lead" id="done-sub"></p>
+    <button class="btn" data-go="map">Volver a los retos</button>
+  </div>
+</section>
+
+<!-- 7. Mis puntos -->
+<section id="v-prizes" class="view full">
+  <div class="page">
+    <button class="back" data-go="map">‹ Retos</button>
+    <h1>Mis puntos</h1>
+    <div class="card dark"><span>Tienes</span><b id="p-total">0</b><span>puntos</span></div>
+    <h3>Rutas completadas</h3>
+    <div id="p-hist" class="card list"></div>
+    <p class="note">Esta es una versión de prueba: los puntos se guardan solo en este teléfono.</p>
+    <button id="btn-reset" class="link danger">Borrar mis datos</button>
+  </div>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
